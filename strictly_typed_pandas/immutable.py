@@ -34,12 +34,6 @@ def inplace_argument_interceptor(call: Callable) -> Callable:
     inplace_ind = _get_index_of_inplace_in_args(call)
 
     def func(*args, **kwargs):
-        if inplace_ind is not None and inplace_ind < len(args) and args[inplace_ind]:
-            raise NotImplementedError(immutable_error_msg)
-
-        if "inplace" in kwargs and kwargs["inplace"]:
-            raise NotImplementedError(immutable_error_msg)
-
-        return call(*args, **kwargs)
+        pass
 
     return func

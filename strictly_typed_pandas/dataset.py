@@ -53,19 +53,19 @@ class DataSetBase(pd.DataFrame, ABC):
 
     @property
     def iloc(self) -> _ImmutableiLocIndexer:  # type: ignore
-        return _ImmutableiLocIndexer("iloc", self)  # type: ignore
+        pass
 
     @property
     def loc(self) -> _ImmutableLocIndexer:  # type: ignore
-        return _ImmutableLocIndexer("loc", self)  # type: ignore
+        pass
 
     def to_dataframe(self) -> pd.DataFrame:
         """Converts the object to a pandas `DataFrame`."""
-        return pd.DataFrame(self)
+        pass
 
     def to_frame(self) -> pd.DataFrame:
         """Synonym of to to_dataframe(): converts the object to a pandas `DataFrame`."""
-        return self.to_dataframe()
+        pass
 
 
 T = TypeVar("T")

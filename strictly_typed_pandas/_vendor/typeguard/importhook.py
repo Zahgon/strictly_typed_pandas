@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 # The name of this function is magical
 def _call_with_frames_removed(f, *args, **kwargs):
-    return f(*args, **kwargs)
+    pass
 
 
 def optimized_cache_from_source(path, debug_override=None):
-    return cache_from_source(path, debug_override, optimization='typeguard')
+    pass
 
 
 class TypeguardTransformer(ast.NodeVisitor):
@@ -23,69 +23,23 @@ class TypeguardTransformer(ast.NodeVisitor):
 
     def visit_Module(self, node: ast.Module):
         # Insert "from strictly_typed_pandas._vendor import typeguard" after any "from __future__ ..." imports
-        for i, child in enumerate(node.body):
-            if isinstance(child, ast.ImportFrom) and child.module == '__future__':
-                continue
-            elif isinstance(child, ast.Expr) and isinstance(child.value, ast.Str):
-                continue  # module docstring
-            else:
-                node.body.insert(
-                    i,
-                    ast.ImportFrom(
-                        module="strictly_typed_pandas._vendor",
-                        names=[ast.alias(name="typeguard", asname=None)],
-                        level=0,
-                    ),
-                )
-                break
-
-        self._parents.append(node)
-        self.generic_visit(node)
-        self._parents.pop()
-        return node
+        pass
 
     def visit_ClassDef(self, node: ast.ClassDef):
-        node.decorator_list.append(
-            ast.Attribute(ast.Name(id='typeguard', ctx=ast.Load()), 'typechecked', ast.Load())
-        )
-        self._parents.append(node)
-        self.generic_visit(node)
-        self._parents.pop()
-        return node
+        pass
 
     def visit_FunctionDef(self, node: ast.FunctionDef):
         # Let the class level decorator handle the methods of a class
-        if isinstance(self._parents[-1], ast.ClassDef):
-            return node
-
-        has_annotated_args = any(arg for arg in node.args.args if arg.annotation)
-        has_annotated_return = bool(node.returns)
-        if has_annotated_args or has_annotated_return:
-            node.decorator_list.insert(
-                0,
-                ast.Attribute(ast.Name(id='typeguard', ctx=ast.Load()), 'typechecked', ast.Load())
-            )
-
-        self._parents.append(node)
-        self.generic_visit(node)
-        self._parents.pop()
-        return node
+        pass
 
 
 class TypeguardLoader(SourceFileLoader):
     def source_to_code(self, data, path, *, _optimize=-1):
-        source = decode_source(data)
-        tree = _call_with_frames_removed(compile, source, path, 'exec', ast.PyCF_ONLY_AST,
-                                         dont_inherit=True, optimize=_optimize)
-        tree = TypeguardTransformer().visit(tree)
-        ast.fix_missing_locations(tree)
-        return _call_with_frames_removed(compile, tree, path, 'exec',
-                                         dont_inherit=True, optimize=_optimize)
+        pass
 
     def exec_module(self, module):
         # Use a custom optimization marker – the import lock should make this monkey patch safe
-        with patch('importlib._bootstrap_external.cache_from_source', optimized_cache_from_source):
-            return super().exec_module(module)
+        pass
 
 
 class TypeguardFinder(MetaPathFinder):
@@ -104,13 +58,7 @@ class TypeguardFinder(MetaPathFinder):
         self._original_pathfinder = original_pathfinder
 
     def find_spec(self, fullname, path=None, target=None):
-        if self.should_instrument(fullname):
-            spec = self._original_pathfinder.find_spec(fullname, path, target)
-            if spec is not None and isinstance(spec.loader, SourceFileLoader):
-                spec.loader = TypeguardLoader(spec.loader.name, spec.loader.path)
-                return spec
-
-        return None
+        pass
 
     def should_instrument(self, module_name: str) -> bool:
         """
@@ -119,11 +67,7 @@ class TypeguardFinder(MetaPathFinder):
         :param module_name: full name of the module that is about to be imported (e.g. ``xyz.abc``)
 
         """
-        for package in self.packages:
-            if module_name == package or module_name.startswith(package + '.'):
-                return True
-
-        return False
+        pass
 
 
 class ImportHookManager:
@@ -137,10 +81,7 @@ class ImportHookManager:
         self.uninstall()
 
     def uninstall(self):
-        try:
-            sys.meta_path.remove(self.hook)
-        except ValueError:
-            pass  # already removed
+        pass
 
 
 def install_import_hook(packages: Iterable[str], *,
